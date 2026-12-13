@@ -9,7 +9,7 @@ on:
 jobs:
   api-ci:
     name: Backend API (Python 3.12 + PostGIS)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgis/postgis:16-3.4
@@ -81,7 +81,7 @@ jobs:
 
   ml-ci:
     name: AI/ML Service (Python 3.12)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: services/ml
