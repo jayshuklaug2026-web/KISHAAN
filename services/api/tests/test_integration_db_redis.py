@@ -1,0 +1,55 @@
+"""Integration tests requiring live PostgreSQL+PostGIS and Redis services."""
+
+import pytest
+from httpx import AsyncClient
+from redis.asyncio import from_url as redis_from_url
+from sqlalchemy import text
+
+from app.core.config import get_settings
+from app.core.database import get_engine
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_postgres_postgis_connectivity_and_alembic_baseline() -> None:
+    """Verify real PostgreSQL+PostGIS connection and baseline migration."""
+    settings = get_settings()
+    assert settings.database_url.startswith("postgresql+asyncpg://")
+
+    engine = get_engine()
+    async with engine.connect() as conn:
+        assert (await conn.execute(text("SELECT 1"))).scalar_one() == 1
+        postgis_version = (await conn.execute(text("SELECT PostGIS_Version()"))).scalar_one()
+        assert isinstance(postgis_version, str) and len(postgis_version) > 0
+
+        alembic_rev = (
+            await conn.execute(text("SELECT version_num FROM alembic_version"))
+        ).scalar_one()
+        assert alembic_rev == "20261213_0001"
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_redis_connectivity_independently() -> None:
+    """Verify live Redis service responds to PING independently of PostgreSQL."""
+    settings = get_settings()
+    client = redis_from_url(settings.redis_url)
+    try:
+        pong = await client.ping()
+        assert pong is True
+    finally:
+        await client.aclose()
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_readiness_endpoint_against_live_postgres_and_redis(
+    api_client: AsyncClient,
+) -> None:
+    """Verify /health/ready against live PostgreSQL+PostGIS and Redis without mocks."""
+    response = await api_client.get("/health/ready")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "ready"
+    assert body["checks"]["database"].startswith("postgresql+postgis:")
+    assert body["checks"]["redis"] == "redis:ok"

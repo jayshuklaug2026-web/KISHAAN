@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: kishaan-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-kishaan}
+      POSTGRES_USER: ${POSTGRES_USER:-kishaan}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kishaan_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - kishaan_pgdata:/var/lib/postgresql/data
+      - ./postgres/init-postgis.sql:/docker-entrypoint-initdb.d/01-init-postgis.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kishaan} -d ${POSTGRES_DB:-kishaan}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: kishaan-redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - kishaan_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  kishaan_pgdata:
+  kishaan_redisdata:

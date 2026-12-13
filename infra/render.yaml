@@ -1,0 +1,129 @@
+# KISHAAN Render Infrastructure-as-Code Blueprint (Milestone 002 Baseline)
+# Reference: KISHAAN_ARCHITECTURE_AND_PLANNING.md (Sections 13.2, 13.3, 18)
+#
+# Cost & Scope Guard (Milestone 002):
+# - Active services: kishaan-db, kishaan-redis (Key Value), kishaan-api, kishaan-web.
+# - Deferred to Phase 4/5 & Milestone 006 (commented below): kishaan-worker, kishaan-ml.
+#   Activating them before worker queues / trained ML artifacts exist adds unnecessary
+#   recurring starter compute charges.
+
+envVarGroups:
+  - name: kishaan-shared-env
+    envVars:
+      # Set explicitly per environment (staging | production) in Render Dashboard
+      - key: APP_ENV
+        sync: false
+      - key: LOG_LEVEL
+        value: INFO
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: ML_INTERNAL_TOKEN
+        generateValue: true
+
+databases:
+  - name: kishaan-db
+    databaseName: kishaan
+    user: kishaan
+    plan: starter
+    postgresMajorVersion: "16"
+    region: singapore
+
+services:
+  - type: keyvalue
+    name: kishaan-redis
+    plan: starter
+    region: singapore
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
+
+  - type: web
+    name: kishaan-web
+    runtime: node
+    region: singapore
+    plan: starter
+    rootDir: apps/web
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.21.1"
+      - key: NEXT_PUBLIC_APP_NAME
+        value: KISHAAN
+      - key: NEXT_PUBLIC_APP_TAGLINE
+        value: Green India, Clean India.
+      - key: NEXT_PUBLIC_API_BASE_URL
+        sync: false
+
+  - type: web
+    name: kishaan-api
+    runtime: python
+    region: singapore
+    plan: starter
+    rootDir: services/api
+    buildCommand: pip install --upgrade pip && pip install -r requirements.lock --no-deps && pip install --no-deps .
+    preDeployCommand: alembic upgrade head
+    startCommand: gunicorn app.main:app --worker-class uvicorn.workers.UvicornWorker --workers 2 --bind 0.0.0.0:$PORT
+    healthCheckPath: /health/ready
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - fromGroup: kishaan-shared-env
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kishaan-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: kishaan-redis
+          property: connectionString
+      - key: CORS_ORIGINS
+        sync: false
+      # Optional until Milestone 006 when kishaan-ml is activated
+      - key: ML_SERVICE_URL
+        sync: false
+
+# ---------------------------------------------------------------------------
+# Deferred Services (Uncomment in Phase 4/5 & Milestone 006)
+# ---------------------------------------------------------------------------
+#   - type: worker
+#     name: kishaan-worker
+#     runtime: python
+#     region: singapore
+#     plan: starter
+#     rootDir: services/api
+#     buildCommand: pip install --upgrade pip && pip install -r requirements.lock --no-deps && pip install --no-deps .
+#     startCommand: python -m app.worker
+#     envVars:
+#       - key: PYTHON_VERSION
+#         value: "3.12.10"
+#       - fromGroup: kishaan-shared-env
+#       - key: DATABASE_URL
+#         fromDatabase:
+#           name: kishaan-db
+#           property: connectionString
+#       - key: REDIS_URL
+#         fromService:
+#           type: keyvalue
+#           name: kishaan-redis
+#           property: connectionString
+#       - key: ML_SERVICE_URL
+#         fromService:
+#           type: pserv
+#           name: kishaan-ml
+#           property: hostport
+#
+#   - type: pserv
+#     name: kishaan-ml
+#     runtime: python
+#     region: singapore
+#     plan: starter
+#     rootDir: services/ml
+#     buildCommand: pip install --upgrade pip && pip install -r requirements.lock --no-deps && pip install --no-deps .
+#     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+#     healthCheckPath: /health/live
+#     envVars:
+#       - key: PYTHON_VERSION
+#         value: "3.12.10"
+#       - fromGroup: kishaan-shared-env

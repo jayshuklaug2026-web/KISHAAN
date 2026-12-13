@@ -1,0 +1,18 @@
+{
+  "brand": "KISHAAN",
+  "tagline": "Green India, Clean India.",
+  "subtitle": "India's AI-Powered Land Intelligence & Utilisation Marketplace",
+  "nav": {
+    "home": "Home",
+    "agri": "Agricultural Land",
+    "commercial": "Commercial & Industrial",
+    "dashboard": "Dashboard",
+    "admin": "Admin"
+  },
+  "marketplaces": {
+    "agriTitle": "Agricultural Land Marketplace",
+    "agriDescription": "Verified farmland leasing with soil chemistry, water reliability, state/district land units, and CropSense suitability intelligence.",
+    "commercialTitle": "Commercial & Industrial Marketplace",
+    "commercialDescription": "Warehouses, dark stores, cold-chain facilities, factories, and CLU-verified industrial plots with LocationSense logistics scoring."
+  }
+}

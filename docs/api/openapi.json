@@ -1,0 +1,390 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "KISHAAN API",
+    "description": "KISHAAN \u2014 India's AI-Powered Land Intelligence & Utilisation Marketplace (Agricultural & Commercial/Industrial Dual-Marketplace Core API).",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health/live": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Liveness",
+        "description": "Return 200 if the FastAPI process is responsive.",
+        "operationId": "liveness_health_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthLiveResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Readiness",
+        "description": "Verify PostgreSQL/PostGIS and Redis connectivity independently.",
+        "operationId": "readiness_health_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthReadyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/_status": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Module Status",
+        "operationId": "module_status_api_v1_auth__status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/_status": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Module Status",
+        "operationId": "module_status_api_v1_users__status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/properties/_status": {
+      "get": {
+        "tags": [
+          "Properties"
+        ],
+        "summary": "Module Status",
+        "operationId": "module_status_api_v1_properties__status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agricultural/_status": {
+      "get": {
+        "tags": [
+          "Agricultural Marketplace"
+        ],
+        "summary": "Module Status",
+        "operationId": "module_status_api_v1_agricultural__status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/commercial/_status": {
+      "get": {
+        "tags": [
+          "Commercial Marketplace"
+        ],
+        "summary": "Module Status",
+        "operationId": "module_status_api_v1_commercial__status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/enquiries/_status": {
+      "get": {
+        "tags": [
+          "Enquiries"
+        ],
+        "summary": "Module Status",
+        "operationId": "module_status_api_v1_enquiries__status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/leases/_status": {
+      "get": {
+        "tags": [
+          "Leases"
+        ],
+        "summary": "Module Status",
+        "operationId": "module_status_api_v1_leases__status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payments/_status": {
+      "get": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Module Status",
+        "operationId": "module_status_api_v1_payments__status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/verification/_status": {
+      "get": {
+        "tags": [
+          "Verification"
+        ],
+        "summary": "Module Status",
+        "operationId": "module_status_api_v1_verification__status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/_status": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Module Status",
+        "operationId": "module_status_api_v1_notifications__status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai/_status": {
+      "get": {
+        "tags": [
+          "AI Gateway"
+        ],
+        "summary": "Module Status",
+        "operationId": "module_status_api_v1_ai__status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/_status": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Module Status",
+        "operationId": "module_status_api_v1_admin__status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HealthLiveResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "environment": {
+            "type": "string",
+            "title": "Environment"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "version",
+          "environment"
+        ],
+        "title": "HealthLiveResponse",
+        "description": "Process liveness response payload."
+      },
+      "HealthReadyResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "checks": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "checks"
+        ],
+        "title": "HealthReadyResponse",
+        "description": "Dependency readiness response payload."
+      },
+      "ModuleStatusResponse": {
+        "properties": {
+          "module": {
+            "type": "string",
+            "title": "Module"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "milestone": {
+            "type": "string",
+            "title": "Milestone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "module",
+          "status",
+          "milestone"
+        ],
+        "title": "ModuleStatusResponse",
+        "description": "Describes module readiness without fabricating domain records."
+      }
+    }
+  }
+}

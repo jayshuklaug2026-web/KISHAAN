@@ -1,0 +1,144 @@
+name: KISHAAN CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  api-ci:
+    name: Backend API (Python 3.12 + PostGIS)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_DB: kishaan_test
+          POSTGRES_USER: kishaan
+          POSTGRES_PASSWORD: kishaan_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U kishaan -d kishaan_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    defaults:
+      run:
+        working-directory: services/api
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.10"
+          cache: pip
+          cache-dependency-path: services/api/requirements-dev.lock
+
+      - name: Install API dependencies (locked)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.lock --no-deps
+          pip install --no-deps -e .
+
+      - name: Lint (Ruff)
+        run: ruff check app tests
+
+      - name: Typecheck (Mypy)
+        run: mypy app
+
+      - name: Verify OpenAPI schema has no drift
+        run: python scripts/export_openapi.py --check
+
+      - name: Run Alembic baseline migration against PostGIS
+        env:
+          APP_ENV: test
+          DATABASE_URL: postgresql+asyncpg://kishaan:kishaan_test_password@localhost:5432/kishaan_test
+        run: alembic upgrade head
+
+      - name: Run unit tests (SQLite isolated)
+        run: pytest -m "not integration" -v
+
+      - name: Run integration tests (PostgreSQL + PostGIS + Redis)
+        env:
+          APP_ENV: test
+          DATABASE_URL: postgresql+asyncpg://kishaan:kishaan_test_password@localhost:5432/kishaan_test
+          REDIS_URL: redis://localhost:6379/0
+        run: pytest -m integration -v
+
+  ml-ci:
+    name: AI/ML Service (Python 3.12)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/ml
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.10"
+          cache: pip
+          cache-dependency-path: services/ml/requirements-dev.lock
+
+      - name: Install ML service dependencies (locked)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.lock --no-deps
+          pip install --no-deps -e .
+
+      - name: Lint (Ruff)
+        run: ruff check app tests
+
+      - name: Typecheck (Mypy)
+        run: mypy app
+
+      - name: Run pytest
+        run: pytest
+
+  web-ci:
+    name: Web Frontend (Next.js + Node 22)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit Tests
+        run: npm test
+
+      - name: Production Build
+        run: npm run build
