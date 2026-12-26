@@ -72,7 +72,6 @@ services:
     buildCommand: pip install --upgrade pip && pip install -r requirements.lock --no-deps && pip install --no-deps .
     preDeployCommand: alembic upgrade head
     startCommand: gunicorn app.main:app --worker-class uvicorn.workers.UvicornWorker --workers 2 --bind 0.0.0.0:$PORT
-    healthCheckPath: /health/ready
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.10"
