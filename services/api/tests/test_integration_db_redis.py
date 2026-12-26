@@ -22,8 +22,13 @@ async def test_postgres_postgis_connectivity_and_alembic_baseline() -> None:
     settings = get_settings()
     assert settings.database_url.startswith("postgresql+asyncpg://")
 
-    expected_head = ScriptDirectory.from_config(Config(str(_ALEMBIC_INI))).get_current_head()
-    assert expected_head == "20261216_0006"
+    script_dir = ScriptDirectory.from_config(Config(str(_ALEMBIC_INI)))
+    heads = script_dir.get_heads()
+    assert len(heads) == 1
+    expected_head = script_dir.get_current_head()
+    assert expected_head is not None
+    ancestors = {rev.revision for rev in script_dir.walk_revisions(head=expected_head)}
+    assert "20261216_0006" in ancestors
 
     engine = get_engine()
     async with engine.connect() as conn:

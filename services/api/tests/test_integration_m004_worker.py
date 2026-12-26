@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 from alembic.config import Config
+from alembic.script import ScriptDirectory
 from sqlalchemy import select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
@@ -559,6 +560,14 @@ async def test_pg_m004_3_2_dlq_retry_concurrency_fencing_and_audit() -> None:
     assert settings.app_env == "test"
     assert settings.database_url.startswith("postgresql+asyncpg://")
 
+    script_dir = ScriptDirectory.from_config(Config(str(_ALEMBIC_INI)))
+    heads = script_dir.get_heads()
+    assert len(heads) == 1
+    expected_head = script_dir.get_current_head()
+    assert expected_head is not None
+    ancestors = {rev.revision for rev in script_dir.walk_revisions(head=expected_head)}
+    assert "20261216_0006" in ancestors
+
     factory = get_session_factory()
     async with AsyncUnitOfWork(factory) as uow:
         active_db = await uow.repo_session.scalar(text("SELECT current_database()"))
@@ -566,7 +575,7 @@ async def test_pg_m004_3_2_dlq_retry_concurrency_fencing_and_audit() -> None:
             text("SELECT version_num FROM alembic_version")
         )
         assert active_db == "kishaan_test", f"Refusing unsafe DB target: {active_db}"
-        assert alembic_rev == "20261216_0006"
+        assert alembic_rev == expected_head
 
     from httpx import ASGITransport, AsyncClient
     from sqlalchemy.exc import DBAPIError
