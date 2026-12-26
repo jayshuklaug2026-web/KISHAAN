@@ -33,7 +33,10 @@ services:
     name: kishaan-redis
     plan: starter
     region: singapore
-    maxmemoryPolicy: allkeys-lru
+    # UD-3D-05 security Redis boundary: dedicated to auth, OTP, and rate limiting only
+    # (0 application-cache keys). Must use noeviction so rate-limit/OTP/lockout state
+    # is never silently evicted under memory pressure.
+    maxmemoryPolicy: noeviction
     ipAllowList: []
 
   - type: web
@@ -53,9 +56,14 @@ services:
       - key: NEXT_PUBLIC_APP_TAGLINE
         value: Green India, Clean India.
       - key: NEXT_PUBLIC_API_BASE_URL
-        sync: false
+        value: ""
+      - key: INTERNAL_API_BASE_URL
+        fromService:
+          type: pserv
+          name: kishaan-api
+          property: hostport
 
-  - type: web
+  - type: pserv
     name: kishaan-api
     runtime: python
     region: singapore
@@ -79,6 +87,12 @@ services:
           name: kishaan-redis
           property: connectionString
       - key: CORS_ORIGINS
+        sync: false
+      # Configure TRUSTED_PROXY_CIDRS & TRUSTED_PROXY_COUNT together from verified
+      # Render proxy/private-subnet documentation before enabling XFF extraction.
+      - key: TRUSTED_PROXY_COUNT
+        sync: false
+      - key: TRUSTED_PROXY_CIDRS
         sync: false
       # Optional until Milestone 006 when kishaan-ml is activated
       - key: ML_SERVICE_URL

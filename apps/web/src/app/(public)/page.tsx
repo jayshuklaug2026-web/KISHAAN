@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { MarketplaceCard } from "@/components/MarketplaceCard";
 import { getMessages } from "@/lib/i18n";
 
@@ -19,6 +21,26 @@ export default function HomePage() {
           multi-tier verification, state-aware land unit conversion, and
           evidence-first AI advisory.
         </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            href="/agri"
+            className="rounded-lg bg-kishaan-green px-4 py-2.5 text-sm font-semibold text-white hover:opacity-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kishaan-green"
+          >
+            Explore Agricultural Land
+          </Link>
+          <Link
+            href="/how-it-works"
+            className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+          >
+            How It Works
+          </Link>
+          <Link
+            href="/auth"
+            className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+          >
+            Sign In / Register
+          </Link>
+        </div>
       </div>
 
       <div className="mt-10 grid gap-6 md:grid-cols-2">
@@ -45,6 +67,53 @@ export default function HomePage() {
           ]}
         />
       </div>
+
+      <section
+        aria-labelledby="public-info-links-heading"
+        className="mt-10 rounded-2xl border border-slate-200 bg-white p-6"
+      >
+        <h2 id="public-info-links-heading" className="text-base font-bold text-slate-900">
+          Trust, Platform Overview &amp; Help
+        </h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Link
+            href="/about"
+            className="rounded-xl border border-slate-200 p-4 hover:border-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kishaan-green"
+          >
+            <p className="text-sm font-semibold text-slate-900">About KISHAAN</p>
+            <p className="mt-1 text-xs text-slate-600">
+              Mission, separated verticals, and data honesty rules.
+            </p>
+          </Link>
+          <Link
+            href="/how-it-works"
+            className="rounded-xl border border-slate-200 p-4 hover:border-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kishaan-green"
+          >
+            <p className="text-sm font-semibold text-slate-900">How It Works</p>
+            <p className="mt-1 text-xs text-slate-600">
+              Step-by-step agricultural &amp; commercial workflows.
+            </p>
+          </Link>
+          <Link
+            href="/faq"
+            className="rounded-xl border border-slate-200 p-4 hover:border-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kishaan-green"
+          >
+            <p className="text-sm font-semibold text-slate-900">Frequently Asked Questions</p>
+            <p className="mt-1 text-xs text-slate-600">
+              Regional units, scan locks, and legal boundaries.
+            </p>
+          </Link>
+          <Link
+            href="/contact"
+            className="rounded-xl border border-slate-200 p-4 hover:border-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kishaan-green"
+          >
+            <p className="text-sm font-semibold text-slate-900">Contact &amp; Support</p>
+            <p className="mt-1 text-xs text-slate-600">
+              Account portals, vault help, and channel status.
+            </p>
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

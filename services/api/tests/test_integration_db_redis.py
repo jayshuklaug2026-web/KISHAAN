@@ -1,6 +1,10 @@
 """Integration tests requiring live PostgreSQL+PostGIS and Redis services."""
 
+from pathlib import Path
+
 import pytest
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from httpx import AsyncClient
 from redis.asyncio import from_url as redis_from_url
 from sqlalchemy import text
@@ -8,13 +12,18 @@ from sqlalchemy import text
 from app.core.config import get_settings
 from app.core.database import get_engine
 
+_ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
+
 
 @pytest.mark.integration
 @pytest.mark.asyncio
 async def test_postgres_postgis_connectivity_and_alembic_baseline() -> None:
-    """Verify real PostgreSQL+PostGIS connection and baseline migration."""
+    """Verify real PostgreSQL+PostGIS connection and Alembic schema is at repository head."""
     settings = get_settings()
     assert settings.database_url.startswith("postgresql+asyncpg://")
+
+    expected_head = ScriptDirectory.from_config(Config(str(_ALEMBIC_INI))).get_current_head()
+    assert expected_head == "20261216_0006"
 
     engine = get_engine()
     async with engine.connect() as conn:
@@ -25,7 +34,7 @@ async def test_postgres_postgis_connectivity_and_alembic_baseline() -> None:
         alembic_rev = (
             await conn.execute(text("SELECT version_num FROM alembic_version"))
         ).scalar_one()
-        assert alembic_rev == "20261213_0001"
+        assert alembic_rev == expected_head
 
 
 @pytest.mark.integration

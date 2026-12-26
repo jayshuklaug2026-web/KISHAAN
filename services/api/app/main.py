@@ -54,9 +54,10 @@ def create_app() -> FastAPI:
             "Authorization",
             "Content-Type",
             "Idempotency-Key",
+            "X-Admin-Reason",
             "X-Request-ID",
         ],
-        expose_headers=["X-Request-ID"],
+        expose_headers=["Retry-After", "X-Request-ID"],
     )
 
     register_exception_handlers(app)

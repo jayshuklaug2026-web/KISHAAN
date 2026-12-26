@@ -1,35 +1,10 @@
 import type { NextConfig } from "next";
 
-function getApiOrigin(): string {
-  const raw = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
-  try {
-    return new URL(raw).origin;
-  } catch {
-    return "http://localhost:8000";
-  }
-}
-
 const isProduction = process.env.NODE_ENV === "production";
-const apiOrigin = getApiOrigin();
 
-const scriptSrc = isProduction
-  ? "script-src 'self' 'unsafe-inline'"
-  : "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
-
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  scriptSrc,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https:",
-  "font-src 'self' data:",
-  `connect-src 'self' ${apiOrigin}`,
-  "frame-ancestors 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-].join("; ");
-
+// Authoritative Content-Security-Policy is emitted exclusively in src/middleware.ts
+// so HTML pages never receive conflicting static and per-request nonce CSP headers.
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

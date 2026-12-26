@@ -33,10 +33,17 @@ class KishaanError(Exception):
     error_type: str = "https://kishaan.in/problems/internal-error"
     title: str = "Internal Server Error"
 
-    def __init__(self, detail: str, *, extra_errors: list[dict[str, Any]] | None = None) -> None:
+    def __init__(
+        self,
+        detail: str,
+        *,
+        extra_errors: list[dict[str, Any]] | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(detail)
         self.detail = detail
         self.extra_errors = extra_errors
+        self.headers = headers
 
 
 class DomainValidationError(KishaanError):
@@ -86,19 +93,38 @@ class ForbiddenError(KishaanError):
     title = "Forbidden"
 
 
+class TooManyRequestsError(KishaanError):
+    """Raised when rate limits, cooldowns, or OTP lockouts are exceeded."""
+
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    error_type = "https://kishaan.in/problems/too-many-requests"
+    title = "Too Many Requests"
+
+
 class ExternalServiceUnavailableError(KishaanError):
-    """Raised when a downstream dependency (ML, BHASHINI, storage) is unavailable."""
+    """Raised when a downstream dependency (ML, MSG91, Redis, storage) is unavailable."""
 
     status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     error_type = "https://kishaan.in/problems/service-unavailable"
     title = "Downstream Service Unavailable"
 
 
-def _problem_response(problem: ProblemDetails) -> JSONResponse:
+class GoneError(KishaanError):
+    """Raised when a temporary resource or upload authorization session has expired."""
+
+    status_code = status.HTTP_410_GONE
+    error_type = "https://kishaan.in/problems/resource-gone"
+    title = "Resource Expired or Gone"
+
+
+def _problem_response(
+    problem: ProblemDetails, *, headers: dict[str, str] | None = None
+) -> JSONResponse:
     return JSONResponse(
         status_code=problem.status,
         content=problem.model_dump(exclude_none=True),
         media_type=PROBLEM_JSON_MEDIA_TYPE,
+        headers=headers,
     )
 
 
@@ -116,7 +142,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             request_id=request_id_ctx.get(),
             errors=exc.extra_errors,
         )
-        return _problem_response(problem)
+        return _problem_response(problem, headers=exc.headers)
 
     @app.exception_handler(RequestValidationError)
     async def handle_validation_error(

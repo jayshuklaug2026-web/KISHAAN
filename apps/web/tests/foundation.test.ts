@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ApiProblemError, apiFetch, generateRequestId } from "@/lib/api-client";
+import { env } from "@/lib/env";
 import { getMessages } from "@/lib/i18n";
 
 describe("i18n message catalogs", () => {
@@ -124,5 +125,23 @@ describe("apiFetch RFC 9457, credentials & X-Request-ID", () => {
     const b = generateRequestId();
     expect(a.length).toBeGreaterThan(8);
     expect(a).not.toBe(b);
+  });
+
+  it("uses same-origin BFF relative path by default and handles 204 responses", async () => {
+    const originalFetch = globalThis.fetch;
+    let capturedUrl = "";
+    globalThis.fetch = async (input) => {
+      capturedUrl = typeof input === "string" ? input : input.toString();
+      return new Response(null, { status: 204 });
+    };
+
+    try {
+      expect(env.apiBaseUrl).toBe("");
+      const result = await apiFetch<undefined>("/api/v1/auth/logout", { method: "POST" });
+      expect(result).toBeUndefined();
+      expect(capturedUrl).toBe("/api/v1/auth/logout");
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });

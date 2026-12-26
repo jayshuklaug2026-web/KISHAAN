@@ -131,6 +131,7 @@ async def test_check_redis_health_timeout_and_no_credential_leak(
         ("/api/v1/notifications/_status", "notifications"),
         ("/api/v1/ai/_status", "ai_gateway"),
         ("/api/v1/admin/_status", "admin"),
+        ("/api/v1/storage/_status", "storage"),
     ],
 )
 async def test_all_bounded_context_routers_mounted(

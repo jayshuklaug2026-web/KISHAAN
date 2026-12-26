@@ -25,6 +25,9 @@ dependencies = [
     "pwdlib[argon2]>=0.2.0",
     "pyjwt>=2.8.0",
     "python-multipart>=0.0.9",
+    "boto3>=1.35.0,<2.0.0",
+    "botocore>=1.35.0,<2.0.0",
+    "pillow>=13.0.0,<14.0.0",
 ]
 
 [project.optional-dependencies]
@@ -60,6 +63,10 @@ warn_unused_configs = true
 plugins = ["pydantic.mypy"]
 exclude = ["alembic/versions"]
 
+[[tool.mypy.overrides]]
+module = ["boto3", "botocore.config", "botocore.exceptions"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
@@ -67,4 +74,5 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [
     "integration: tests requiring live PostgreSQL+PostGIS and Redis services",
+    "staging_r2: opt-in smoke tests requiring external Cloudflare R2 staging credentials",
 ]

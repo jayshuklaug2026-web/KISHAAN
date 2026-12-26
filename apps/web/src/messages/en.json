@@ -6,6 +6,10 @@
     "home": "Home",
     "agri": "Agricultural Land",
     "commercial": "Commercial & Industrial",
+    "about": "About",
+    "howItWorks": "How It Works",
+    "faq": "FAQ",
+    "contact": "Contact",
     "dashboard": "Dashboard",
     "admin": "Admin"
   },

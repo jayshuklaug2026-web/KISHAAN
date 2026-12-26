@@ -12,6 +12,8 @@ from app.modules.leases.router import router as leases_router
 from app.modules.notifications.router import router as notifications_router
 from app.modules.payments.router import router as payments_router
 from app.modules.properties.router import router as properties_router
+from app.modules.storage.router import admin_router as storage_admin_router
+from app.modules.storage.router import router as storage_router
 from app.modules.users.router import router as users_router
 from app.modules.verification.router import router as verification_router
 
@@ -30,5 +32,7 @@ for module_router in (
     notifications_router,
     ai_gateway_router,
     admin_router,
+    storage_router,
+    storage_admin_router,
 ):
     api_v1_router.include_router(module_router)

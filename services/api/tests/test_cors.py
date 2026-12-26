@@ -68,7 +68,9 @@ async def test_cors_preflight_and_credential_enabled_requests(
             headers={
                 "Origin": "https://kishaan.in",
                 "Access-Control-Request-Method": "POST",
-                "Access-Control-Request-Headers": "Authorization, Content-Type, X-Request-ID",
+                "Access-Control-Request-Headers": (
+                    "Authorization, Content-Type, X-Admin-Reason, X-Request-ID"
+                ),
             },
         )
         assert preflight_ok.status_code == 200
@@ -77,6 +79,7 @@ async def test_cors_preflight_and_credential_enabled_requests(
         allowed_headers = preflight_ok.headers["access-control-allow-headers"].lower()
         assert "*" not in allowed_headers
         assert "authorization" in allowed_headers
+        assert "x-admin-reason" in allowed_headers
         assert "x-request-id" in allowed_headers
 
         # Disallowed header in preflight must fail
@@ -108,4 +111,6 @@ async def test_cors_preflight_and_credential_enabled_requests(
         assert actual.status_code == 200
         assert actual.headers["access-control-allow-origin"] == "https://app.kishaan.in"
         assert actual.headers["access-control-allow-credentials"] == "true"
-        assert "x-request-id" in actual.headers["access-control-expose-headers"].lower()
+        exposed_headers = actual.headers["access-control-expose-headers"].lower()
+        assert "x-request-id" in exposed_headers
+        assert "retry-after" in exposed_headers

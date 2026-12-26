@@ -1,6 +1,7 @@
 """Structured JSON logging with request correlation IDs and PII redaction."""
 
 import logging
+import re
 import sys
 from contextvars import ContextVar
 from typing import Any
@@ -30,13 +31,36 @@ SENSITIVE_KEYS = frozenset(
         "phone_e164",
         "secret",
         "jwt_secret_key",
+        "jwt_signing_keys",
         "ml_internal_token",
+        "msg91_auth_key",
+        "authkey",
+        "otp_hash",
+        "otp_salt",
+        "token_hash",
+        "kishaan_refresh",
+        "cookie",
+        "set-cookie",
+        "bootstrap_admin_password",
+        "presigned_url",
+        "download_url",
+        "upload_url",
+        "x-amz-signature",
+        "x-amz-credential",
+        "x-amz-security-token",
+        "object_storage_access_key_id",
+        "object_storage_secret_access_key",
     }
+)
+
+_SIGNED_URL_PARAM_RE = re.compile(
+    r"(X-Amz-(?:Signature|Credential|Security-Token)=)([^&\s]+)",
+    re.IGNORECASE,
 )
 
 
 def _scrub_value(value: Any) -> Any:
-    """Recursively mask sensitive keys inside nested dicts and lists."""
+    """Recursively mask sensitive keys and signed URL credentials inside strings/dicts/lists."""
     if isinstance(value, dict):
         return {
             k: REDACTED_VALUE if str(k).lower() in SENSITIVE_KEYS else _scrub_value(v)
@@ -44,6 +68,8 @@ def _scrub_value(value: Any) -> Any:
         }
     if isinstance(value, list):
         return [_scrub_value(item) for item in value]
+    if isinstance(value, str) and "x-amz-" in value.lower():
+        return _SIGNED_URL_PARAM_RE.sub(rf"\1{REDACTED_VALUE}", value)
     return value
 
 

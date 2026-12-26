@@ -10,6 +10,16 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from app.core.config import get_settings
 from app.core.database import Base
+from app.modules.admin.infrastructure import models as _admin_models  # noqa: F401
+from app.modules.agricultural.infrastructure import models as _agricultural_models  # noqa: F401
+from app.modules.auth.infrastructure import models as _auth_models  # noqa: F401
+from app.modules.commercial.infrastructure import models as _commercial_models  # noqa: F401
+from app.modules.enquiries.infrastructure import models as _enquiries_models  # noqa: F401
+from app.modules.notifications.infrastructure import models as _notifications_models  # noqa: F401
+from app.modules.properties.infrastructure import models as _properties_models  # noqa: F401
+from app.modules.storage.infrastructure import models as _storage_models  # noqa: F401
+from app.modules.users.infrastructure import models as _users_models  # noqa: F401
+from app.modules.worker.infrastructure import models as _worker_models  # noqa: F401
 
 config = context.config
 

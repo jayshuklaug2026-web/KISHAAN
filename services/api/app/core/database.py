@@ -75,10 +75,14 @@ async def dispose_engine() -> None:
 
 
 async def get_db_session() -> AsyncIterator[AsyncSession]:
-    """FastAPI dependency yielding an AsyncSession."""
+    """FastAPI dependency yielding an AsyncSession with rollback safety."""
     session_factory = get_session_factory()
     async with session_factory() as session:
-        yield session
+        try:
+            yield session
+        except Exception:
+            await session.rollback()
+            raise
 
 
 async def check_database_health() -> tuple[bool, str]:
